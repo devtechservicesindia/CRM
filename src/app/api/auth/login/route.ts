@@ -1,37 +1,42 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
+import bcrypt from 'bcryptjs';
+import { User } from '@/lib/models/user.model.ts';
+import { generateAccessToken, generateRefreshToken } from '@/lib/jwt.ts';
+import { initDatabase } from '@/lib/sequelize.ts';
 
-/**
- * POST /api/auth/login
- * Validates credentials and returns user data.
- * 
- * FOR BACKEND DEVELOPER:
- * Replace the hardcoded credential check with a database lookup.
- * Example with Prisma:
- *   const user = await prisma.user.findUnique({ where: { email } });
- *   const isValid = await bcrypt.compare(password, user.passwordHash);
- * Then set a proper HTTP-only cookie for session management.
- */
-export async function POST(request: NextRequest) {
+export async function POST(req: any) {
   try {
-    const { email, password } = await request.json();
+    await initDatabase();
 
-    // TODO: Replace with DB lookup + bcrypt comparison
-    const ADMIN_EMAIL = 'admin@gpcrm.com';
-    const ADMIN_PASSWORD = 'admin123';
+    const { email, password } = await req.json();
 
-    if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
-      return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
+    const user = await User.findOne({ where: { email } });
+
+    if (!user) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    const user = {
-      id: 'admin-1',
-      name: 'Admin User',
-      email: ADMIN_EMAIL,
-      role: 'admin',
-    };
+    // const isMatch = await bcrypt.compare(password, user.password);
 
-    return NextResponse.json({ user, token: 'mock-jwt-token' });
-  } catch {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    // if (!isMatch) {
+    //   return NextResponse.json(
+    //     { error: 'Invalid credentials' },
+    //     { status: 401 }
+    //   );
+    // }
+
+    const accessToken = generateAccessToken(user);
+    const refreshToken = generateRefreshToken(user);
+
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    return NextResponse.json({
+      accessToken,
+      refreshToken
+    });
+  } catch (err) {
+    console.log(err);
+    return NextResponse.json({ err });
   }
 }

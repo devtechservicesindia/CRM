@@ -1,21 +1,33 @@
-import {
-  Sequelize,
-  DataTypes,
-  Model,
-  InferAttributes,
-  InferCreationAttributes,
-  CreationOptional
-} from 'sequelize';
+import 'pg';
+import dotenv from 'dotenv';
+import { Sequelize } from 'sequelize';
+// import { loadModels } from './load-model.ts';
+// import './models/customer.model.ts';
+// import './models/message.model.ts';
+// import './models/station.model.ts';
+// import './models/user.model.ts';
+// import './models/index.ts';
 
-const databaseUrl = process.env.DATABASE_URL;
+dotenv.config({ path: '.env.local' });
+
+const databaseUrl: string | undefined = process.env.DATABASE_URL;
+
 if (!databaseUrl) {
   throw new Error('DATABASE_URL must be defined in .env.local or .env');
 }
 
+// 🔥 Extend global type
+declare global {
+  // eslint-disable-next-line no-var
+  var sequelize: Sequelize | undefined;
+}
+
+// 🌍 global cache (for dev / hot reload)
 const globalForSequelize = global as typeof globalThis & {
   sequelize?: Sequelize;
 };
-export const sequelize =
+
+export const sequelize: Sequelize =
   globalForSequelize.sequelize ||
   new Sequelize(databaseUrl, {
     dialect: 'postgres',
@@ -26,151 +38,16 @@ if (process.env.NODE_ENV !== 'production') {
   globalForSequelize.sequelize = sequelize;
 }
 
-export class Customer extends Model<
-  InferAttributes<Customer>,
-  InferCreationAttributes<Customer>
-> {
-  declare id: string;
-  declare name: string;
-  declare email: string;
-  declare phone: string | null;
-  declare address: string | null;
-  declare createdAt: Date;
-  declare updatedAt: Date;
-}
+let initialized: boolean = false;
 
-Customer.init(
-  {
-    id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
-      primaryKey: true
-    },
-    name: {
-      type: DataTypes.STRING,
-      allowNull: false
-    },
-    email: {
-      type: DataTypes.STRING,
-      allowNull: false,
-      unique: true
-    },
-    phone: {
-      type: DataTypes.STRING,
-      allowNull: true
-    },
-    address: {
-      type: DataTypes.STRING,
-      allowNull: true
-    },
-    createdAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW
-    },
-    updatedAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW
-    }
-  },
-  {
-    sequelize,
-    tableName: 'customers',
-    timestamps: true,
-    createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
+export const initDatabase = async (): Promise<void> => {
+  if (!initialized) {
+    await sequelize.authenticate();
+    // await loadModels();
+    await import('./models/index.ts');
+    await sequelize.sync();
+
+    console.log('✅ Database synced');
+    initialized = true;
   }
-);
-
-export class Station extends Model<
-  InferAttributes<Station>,
-  InferCreationAttributes<Station>
-> {
-  declare id: string;
-  declare name: string;
-  declare location: string | null;
-  declare createdAt: Date;
-  declare updatedAt: Date;
-}
-
-Station.init(
-  {
-    id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
-      primaryKey: true
-    },
-    name: {
-      type: DataTypes.STRING,
-      allowNull: false
-    },
-    location: {
-      type: DataTypes.STRING,
-      allowNull: true
-    },
-    createdAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW
-    },
-    updatedAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW
-    }
-  },
-  {
-    sequelize,
-    tableName: 'stations',
-    timestamps: true,
-    createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
-  }
-);
-
-export class Message extends Model<
-  InferAttributes<Message>,
-  InferCreationAttributes<Message>
-> {
-  declare id: string;
-  declare content: string;
-  declare createdAt: Date;
-  declare updatedAt: Date;
-}
-
-Message.init(
-  {
-    id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
-      primaryKey: true
-    },
-    content: {
-      type: DataTypes.TEXT,
-      allowNull: false
-    },
-    createdAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW
-    },
-    updatedAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW
-    }
-  },
-  {
-    sequelize,
-    tableName: 'messages',
-    timestamps: true,
-    createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
-  }
-);
-
-export async function initDatabase() {
-  await sequelize.authenticate();
-  await sequelize.sync();
-}
+};

@@ -18,10 +18,10 @@ export default function Header() {
   const [user, setUser]       = useState<{ name: string; email: string } | null>(null);
   const [notifOpen, setNotifOpen] = useState(false);
 
-  useEffect(() => {
-    const auth = localStorage.getItem('gp_crm_auth');
-    if (auth) setUser(JSON.parse(auth));
-  }, []);
+  // useEffect(() => {
+  //   const auth = localStorage.getItem('gp_crm_auth');
+  //   if (auth) setUser(JSON.parse(auth));
+  // }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('gp_crm_auth');

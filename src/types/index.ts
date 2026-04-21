@@ -1,6 +1,9 @@
 // All TypeScript types for the GP CRM application
 // These types are shared between frontend components and API routes
 
+// Utility type for making certain attributes optional
+export type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
+
 export interface Customer {
   id: string;
   name: string;
@@ -54,7 +57,13 @@ export interface RevenueDataPoint {
 
 export interface ActivityEvent {
   id: string;
-  type: 'session_start' | 'session_end' | 'purchase' | 'tournament' | 'alert' | 'redemption';
+  type:
+    | 'session_start'
+    | 'session_end'
+    | 'purchase'
+    | 'tournament'
+    | 'alert'
+    | 'redemption';
   title: string;
   description: string;
   timestamp: string; // ISO string

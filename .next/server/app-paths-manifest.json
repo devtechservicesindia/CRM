@@ -1,5 +1,8 @@
 {
-  "/api/auth/login/route": "app/api/auth/login/route.js",
-  "/api/dashboard/stats/route": "app/api/dashboard/stats/route.js",
-  "/(app)/dashboard/page": "app/(app)/dashboard/page.js"
+  "/api/customers/route": "app/api/customers/route.js",
+  "/api/customers/add/route": "app/api/customers/add/route.js",
+  "/(app)/stations/page": "app/(app)/stations/page.js",
+  "/(app)/analytics/page": "app/(app)/analytics/page.js",
+  "/(app)/customers/page": "app/(app)/customers/page.js",
+  "/(app)/messages/page": "app/(app)/messages/page.js"
 }

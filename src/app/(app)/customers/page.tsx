@@ -40,11 +40,16 @@ function CustomerModal({ open, onClose, initial, onSave }: { open: boolean; onCl
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
+    console.log("form submitted")
     e.preventDefault();
+    console.log("form submitted")
+
     const errs = validate();
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
-    try { await onSave(form); onClose(); } catch { }
+    try {
+      console.log("onSave") 
+      await onSave(form); onClose(); } catch { }
     finally { setSaving(false); }
   };
 
@@ -95,7 +100,7 @@ function CustomerModal({ open, onClose, initial, onSave }: { open: boolean; onCl
           </div>
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={onClose} className="flex-1 h-12 border border-outline-variant/30 rounded-lg font-bold text-sm text-on-surface-variant hover:bg-surface-container transition-all">Cancel</button>
-            <button type="submit" disabled={saving} className="flex-1 h-12 bg-gradient-to-r from-secondary to-secondary-container text-white rounded-lg font-bold text-sm shadow-lg shadow-secondary/20 hover:opacity-90 transition-all disabled:opacity-60 flex items-center justify-center gap-2">
+            <button onClick={handleSubmit} type="submit" disabled={saving} className="flex-1 h-12 bg-gradient-to-r from-secondary to-secondary-container text-white rounded-lg font-bold text-sm shadow-lg shadow-secondary/20 hover:opacity-90 transition-all disabled:opacity-60 flex items-center justify-center gap-2">
               {saving ? <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> : <span className="material-symbols-outlined text-lg">{initial ? 'save' : 'person_add'}</span>}
               {saving ? 'Saving...' : initial ? 'Save Changes' : 'Add Customer'}
             </button>
@@ -333,7 +338,8 @@ export default function CustomersPage() {
   };
 
   const handleAdd = async (data: FormData) => {
-    await addCustomer({ name: data.name, email: data.email, phone: data.phone, level: data.level || 'Bronze', totalSpent: Number(data.totalSpent), avatar: '' });
+    console.log("formdata")
+    await addCustomer({ name: data.name, email: data.email, phone: data.phone,  totalSpent: Number(data.totalSpent) });
   };
   const handleEdit = async (data: FormData) => {
     if (!editCustomer) return;

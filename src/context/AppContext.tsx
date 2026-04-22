@@ -17,7 +17,7 @@ interface AppState {
 interface AppContextType extends AppState {
   // Customers
   fetchCustomers: () => Promise<void>;
-  addCustomer: (customer: Omit<Customer, 'id' | 'joinDate' | 'sessions' | 'isActive' | 'avgSession'>) => Promise<Customer>;
+  addCustomer: (customer: Omit<Customer, 'id' | 'name' | 'email' >) => Promise<Customer>;
   updateCustomer: (customer: Customer) => Promise<void>;
   deleteCustomer: (id: string) => Promise<void>;
   // Messages
@@ -80,8 +80,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     finally { setIsLoadingStations(false); }
   }, []);
 
-  const addCustomer = async (customer: Omit<Customer, 'id' | 'joinDate' | 'sessions' | 'isActive' | 'avgSession'>): Promise<Customer> => {
-    const res = await fetch('/api/customers', {
+  const addCustomer = async (customer: Omit<Customer,  'id'>): Promise<Customer> => {
+    
+    const res = await fetch('/api/customers/add', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(customer),
